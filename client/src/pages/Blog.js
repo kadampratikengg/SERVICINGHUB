@@ -1,8 +1,9 @@
 // client/src/pages/Blog.js
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/client';
 import { getBlogPosts } from '../utils/blogStore';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 
 const CATEGORIES = [
   'All',
@@ -15,9 +16,14 @@ const CATEGORIES = [
 ];
 
 const Blog = () => {
+  const pageRef = useRef(null);
   const [posts, setPosts] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+
+  useScrollReveal(pageRef, [posts.length, selectedCategory, searchTerm]);
 
   useEffect(() => {
     const load = async () => {
@@ -54,25 +60,34 @@ const Blog = () => {
   const featuredPost = posts.find((p) => p.featured) || posts[0];
   const gridPosts = filteredPosts.filter((p) => p.id !== (searchTerm || selectedCategory !== 'All' ? null : featuredPost?.id));
 
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim()) return;
+    setSubscribed(true);
+    setNewsletterEmail('');
+  };
+
   return (
-    <div className='blog-page bg-body'>
+    <div ref={pageRef} className='blog-page bg-body'>
       {/* ── Modern Hero Section ── */}
-      <section className='blog-hero py-5 position-relative overflow-hidden border-bottom bg-body-tertiary'>
+      <section className='blog-hero py-5 position-relative overflow-hidden border-bottom multicolor-band'>
+        <div className='blog-hero-glow-1' aria-hidden='true'></div>
+        <div className='blog-hero-glow-2' aria-hidden='true'></div>
         <div className='container py-4 text-center position-relative' style={{ zIndex: 2 }}>
-          <div className='d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-primary bg-opacity-10 text-primary small font-monospace fw-bold mb-3 shadow-sm'>
+          <div className='hero-stagger-1 d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-primary bg-opacity-10 text-primary small font-monospace fw-bold mb-3 shadow-sm'>
             <i className='bi bi-journal-richtext'></i> IT Servicing Hub Tech Hub
           </div>
 
-          <h1 className='display-5 fw-extrabold mb-3 text-gradient'>
+          <h1 className='hero-stagger-2 display-5 fw-extrabold mb-3 text-gradient'>
             Technical Articles, Cloud Blueprints &amp; Engineering Guides
           </h1>
 
-          <p className='text-muted mx-auto mb-4 lead' style={{ maxWidth: '720px' }}>
+          <p className='hero-stagger-3 text-muted mx-auto mb-4 lead' style={{ maxWidth: '720px' }}>
             Explore insights on cloud infrastructure migration, CI/CD DevOps automation, cybersecurity hardening, and full-stack software development.
           </p>
 
           {/* Search Bar */}
-          <div className='mx-auto mb-4' style={{ maxWidth: '560px' }}>
+          <div className='hero-stagger-4 mx-auto mb-4' style={{ maxWidth: '560px' }}>
             <div className='input-group input-group-lg shadow-sm rounded-pill overflow-hidden border'>
               <span className='input-group-text bg-body border-0 ps-4'>
                 <i className='bi bi-search text-primary fs-5'></i>
@@ -97,7 +112,7 @@ const Blog = () => {
           </div>
 
           {/* Category Filter Pills */}
-          <div className='d-flex align-items-center justify-content-center flex-wrap gap-2 pt-2'>
+          <div className='hero-stagger-5 d-flex align-items-center justify-content-center flex-wrap gap-2 pt-2'>
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
@@ -120,7 +135,7 @@ const Blog = () => {
         <div className='container'>
           {/* ── Featured Article Card (Show on All category & empty search) ── */}
           {selectedCategory === 'All' && !searchTerm && featuredPost && (
-            <div className='mb-5'>
+            <div className='mb-5' data-reveal='up'>
               <div className='card border-0 rounded-4 shadow-lg overflow-hidden bg-body-tertiary transition-hover'>
                 <div className='row g-0 align-items-center'>
                   <div className='col-lg-7 position-relative overflow-hidden' style={{ minHeight: '340px' }}>
@@ -130,6 +145,9 @@ const Blog = () => {
                         'https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?q=80&w=1000&auto=format&fit=crop'
                       }
                       alt={featuredPost.title}
+                      width='800'
+                      height='450'
+                      decoding='async'
                       className='w-100 h-100 object-fit-cover blog-card-img'
                       style={{ minHeight: '340px' }}
                     />
@@ -151,13 +169,13 @@ const Blog = () => {
                         </small>
                       </div>
 
-                      <h2 className='fw-bold mb-3 fs-3 leading-tight'>
+                      <h2 className='fw-bold mb-3 fs-3 leading-tight' data-text-reveal='rise'>
                         <Link to={`/blog/${featuredPost.id}`} className='text-body text-decoration-none hover-primary'>
                           {featuredPost.title}
                         </Link>
                       </h2>
 
-                      <p className='text-muted small mb-4 leading-relaxed'>
+                      <p className='text-muted small mb-4 leading-relaxed' data-text-reveal='rise' style={{ '--reveal-delay': '80ms' }}>
                         {featuredPost.excerpt}
                       </p>
                     </div>
@@ -188,7 +206,7 @@ const Blog = () => {
 
           {/* Section Heading */}
           <div className='d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom'>
-            <h3 className='fw-bold mb-0 fs-4'>
+            <h3 className='fw-bold mb-0 fs-4' data-text-reveal='rise'>
               {selectedCategory !== 'All'
                 ? `${selectedCategory} Articles`
                 : searchTerm
@@ -203,8 +221,8 @@ const Blog = () => {
           {/* ── Articles Grid ── */}
           {gridPosts.length > 0 ? (
             <div className='row gy-4'>
-              {gridPosts.map((p) => (
-                <div key={p.id} className='col-lg-4 col-md-6'>
+              {gridPosts.map((p, idx) => (
+                <div key={p.id} className='col-lg-4 col-md-6' data-reveal='up' style={{ '--reveal-delay': `${(idx % 3) * 70}ms` }}>
                   <div className='card h-100 border rounded-4 shadow-sm bg-body-tertiary overflow-hidden d-flex flex-column justify-content-between blog-grid-card'>
                     <div>
                       {/* Image Thumbnail */}
@@ -215,6 +233,10 @@ const Blog = () => {
                             'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1000&auto=format&fit=crop'
                           }
                           alt={p.title}
+                          width='600'
+                          height='200'
+                          loading='lazy'
+                          decoding='async'
                           className='w-100 h-100 object-fit-cover blog-card-img'
                         />
                         <span className='position-absolute top-0 end-0 m-3 badge bg-dark bg-opacity-75 backdrop-blur text-white rounded-pill px-3 py-1 font-monospace small'>
@@ -230,13 +252,13 @@ const Blog = () => {
                           <span><i className='bi bi-clock me-1'></i>{p.readTime || '3 min read'}</span>
                         </div>
 
-                        <h4 className='fw-bold mb-2 fs-5 leading-snug'>
+                        <h4 className='fw-bold mb-2 fs-5 leading-snug' data-text-reveal='rise'>
                           <Link to={`/blog/${p.id}`} className='text-body text-decoration-none hover-primary'>
                             {p.title}
                           </Link>
                         </h4>
 
-                        <p className='text-muted small mb-0 leading-relaxed line-clamp-3'>
+                        <p className='text-muted small mb-0 leading-relaxed line-clamp-3' data-text-reveal='rise' style={{ '--reveal-delay': '60ms' }}>
                           {p.excerpt || (p.content ? p.content.slice(0, 130) + '...' : '')}
                         </p>
                       </div>
@@ -287,27 +309,39 @@ const Blog = () => {
           )}
 
           {/* ── Tech Community Newsletter Banner ── */}
-          <div className='mt-5 p-4 p-md-5 rounded-4 bg-primary bg-opacity-10 border border-primary border-opacity-25 text-center position-relative overflow-hidden shadow-sm'>
+          <div className='mt-5 p-4 p-md-5 rounded-4 contact-panel-card border text-center position-relative overflow-hidden shadow-sm' data-reveal='scale'>
             <div className='row justify-content-center align-items-center'>
               <div className='col-lg-8'>
-                <h3 className='fw-bold mb-2 text-body'>Subscribe to Engineering Updates</h3>
-                <p className='text-muted mb-4 small'>
+                <h3 className='fw-bold mb-2 text-body' data-text-reveal='rise'>Subscribe to Engineering Updates</h3>
+                <p className='text-muted mb-4 small' data-text-reveal='rise' style={{ '--reveal-delay': '80ms' }}>
                   Get weekly architecture guides, DevOps security checklists, &amp; IT cloud infrastructure insights sent directly to your inbox.
                 </p>
-                <div className='row g-2 justify-content-center'>
+                <form onSubmit={handleSubscribe} className='row g-2 justify-content-center'>
                   <div className='col-md-7 col-lg-6'>
                     <input
                       type='email'
                       className='form-control form-control-lg rounded-pill px-4 shadow-sm border-0'
                       placeholder='Enter your corporate email address...'
+                      value={newsletterEmail}
+                      onChange={(e) => {
+                        setNewsletterEmail(e.target.value);
+                        if (subscribed) setSubscribed(false);
+                      }}
+                      required
                     />
                   </div>
                   <div className='col-md-auto'>
-                    <button type='button' className='btn btn-primary btn-lg rounded-pill px-4 fw-bold shadow-sm w-100'>
+                    <button type='submit' className='btn btn-primary btn-lg rounded-pill px-4 fw-bold shadow-sm w-100'>
                       Subscribe Now <i className='bi bi-send-fill ms-2'></i>
                     </button>
                   </div>
-                </div>
+                </form>
+                {subscribed && (
+                  <div className='alert alert-success d-inline-flex align-items-center gap-2 rounded-pill px-4 py-2 mt-3 mb-0 small'>
+                    <i className='bi bi-check-circle-fill'></i>
+                    <span>Thanks for subscribing! Engineering updates will be sent to your inbox.</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>

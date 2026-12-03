@@ -1,7 +1,15 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { useScrollReveal } from '../hooks/useScrollReveal';
+import { getContactDetails } from '../utils/contactStore';
 
 const Services = () => {
+  const pageRef = useRef(null);
+  useScrollReveal(pageRef, []);
+
+  const { whatsappNumber } = getContactDetails();
+  const waDigits = (whatsappNumber || '919404360234').replace(/\D/g, '');
+  const waHref = `https://wa.me/${waDigits.length === 10 ? `91${waDigits}` : waDigits}`;
   /* ===============================
       1. SOFTWARE & WEB DEVELOPMENT
   =============================== */
@@ -233,23 +241,27 @@ const Services = () => {
   ];
 
   return (
-    <main className='pb-5'>
+    <main ref={pageRef} className='pb-5'>
       {/* ── Services Page Hero Banner ── */}
       <section className='services-hero-banner text-white mb-5'>
-        <div className='container text-center'>
-          <div className='d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-primary bg-opacity-25 border border-primary border-opacity-25 text-info mb-3'>
+        <div className='hero-bg-glow'></div>
+        <div className='hero-bg-glow-secondary'></div>
+        <div className='hero-bg-glow-tertiary'></div>
+        <div className='hero-grid-overlay'></div>
+        <div className='container text-center position-relative' style={{ zIndex: 1 }}>
+          <div className='hero-stagger-1 d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-primary bg-opacity-25 border border-primary border-opacity-25 text-info mb-3'>
             <i className='bi bi-layers-half'></i>
             <span className='fw-semibold small'>32 Specialized Engineering &amp; IT Services</span>
           </div>
-          <h1 className='display-5 fw-bold text-white mb-3'>
+          <h1 className='hero-stagger-2 display-5 fw-bold text-white mb-3'>
             Comprehensive <span className='text-gradient'>Digital &amp; Infrastructure</span> Services
           </h1>
-          <p className='text-white-50 max-w-750 mx-auto mb-4 fs-6'>
+          <p className='hero-stagger-3 text-white-50 max-w-750 mx-auto mb-4 fs-6'>
             Explore custom software product development, cloud architecture, zero-downtime DevOps pipelines, cybersecurity protection, and enterprise field maintenance under K Electronics.
           </p>
 
           {/* Quick Anchor Category Bar */}
-          <div className='category-nav-bar justify-content-md-center container'>
+          <div className='hero-stagger-4 category-nav-bar justify-content-md-center container'>
             <a href='#software' className='category-nav-btn'>
               <i className='bi bi-code-slash me-1'></i> Software Dev
             </a>
@@ -273,23 +285,23 @@ const Services = () => {
       <section id='software' className='section py-4 mb-5'>
         <div className='container'>
           <div className='section-title text-center mb-5'>
-            <span className='bento-badge'>Custom Engineering</span>
-            <h2 className='fw-bold'>Software &amp; Web Application Engineering</h2>
-            <p className='text-muted max-w-650 mx-auto'>
+            <span className='bento-badge float-ambient' data-reveal='scale'>Custom Engineering</span>
+            <h2 className='fw-bold' data-text-reveal='rise'>Software &amp; Web Application Engineering</h2>
+            <p className='text-muted max-w-650 mx-auto' data-text-reveal='rise' style={{ '--reveal-delay': '80ms' }}>
               From high-concurrency web portals to mobile apps and microservice APIs.
             </p>
           </div>
 
           <div className='row gy-4 align-items-stretch'>
             {/* Left Featured Hero Card */}
-            <div className='col-lg-4'>
+            <div className='col-lg-4' data-reveal='left'>
               <div className='service-lead-card d-flex flex-column justify-content-between'>
                 <div>
                   <div className='d-inline-block px-3 py-1 rounded-pill bg-primary bg-opacity-25 text-info small fw-bold mb-3'>
                     <i className='bi bi-star-fill me-1'></i> Featured Solution
                   </div>
-                  <h3 className='fw-bold mb-3 text-white'>Full-Stack Product Engineering</h3>
-                  <p className='text-white-50 small mb-4'>
+                  <h3 className='fw-bold mb-3 text-white' data-text-reveal='rise'>Full-Stack Product Engineering</h3>
+                  <p className='text-white-50 small mb-4' data-text-reveal='rise' style={{ '--reveal-delay': '70ms' }}>
                     We partner with businesses to design, develop, and scale custom web platforms, mobile applications, and enterprise software using modern, production-tested tech stacks.
                   </p>
                   <div className='border-top border-secondary border-opacity-25 pt-3 mb-4'>
@@ -316,7 +328,7 @@ const Services = () => {
             <div className='col-lg-8'>
               <div className='row gy-3'>
                 {softwareDev.map((item, idx) => (
-                  <div key={idx} className='col-md-6'>
+                  <div key={idx} className='col-md-6' data-reveal='up' style={{ '--reveal-delay': `${idx * 60}ms` }}>
                     <Link to={`/services/${item.slug}`} className='text-decoration-none text-reset d-block h-100'>
                       <div className='service-item bg-body-tertiary border rounded-4 p-4 h-100 position-relative'>
                         <div className='d-flex align-items-start gap-3'>
@@ -339,19 +351,19 @@ const Services = () => {
       </section>
 
       {/* ── Category 2: DevOps & Automation (Horizontal Pipeline Step Grid) ── */}
-      <section id='devops' className='section py-5 bg-body-tertiary mb-5'>
+      <section id='devops' className='section py-5 multicolor-band mb-5'>
         <div className='container'>
           <div className='section-title text-center mb-5'>
-            <span className='bento-badge'>Automation &amp; CI/CD</span>
-            <h2 className='fw-bold'>DevOps &amp; Infrastructure Automation</h2>
-            <p className='text-muted max-w-650 mx-auto'>
+            <span className='bento-badge float-ambient' data-reveal='scale'>Automation &amp; CI/CD</span>
+            <h2 className='fw-bold' data-text-reveal='rise'>DevOps &amp; Infrastructure Automation</h2>
+            <p className='text-muted max-w-650 mx-auto' data-text-reveal='rise' style={{ '--reveal-delay': '80ms' }}>
               Eliminate deployment bottlenecks and enforce reproducible, zero-downtime release cycles.
             </p>
           </div>
 
           <div className='devops-card-grid'>
             {devopsServices.map((item, idx) => (
-              <Link key={idx} to={`/services/${item.slug}`} className='text-decoration-none text-reset'>
+              <Link key={idx} to={`/services/${item.slug}`} className='text-decoration-none text-reset' data-reveal='up' style={{ '--reveal-delay': `${idx * 60}ms` }}>
                 <div className='devops-step-card h-100'>
                   <div className='d-flex align-items-center justify-content-between mb-3'>
                     <span className='devops-step-tag'>STEP {item.step}</span>
@@ -370,16 +382,16 @@ const Services = () => {
       <section id='cloud' className='section py-4 mb-5'>
         <div className='container'>
           <div className='section-title text-center mb-5'>
-            <span className='bento-badge'>Cloud Platforms</span>
-            <h2 className='fw-bold'>Cloud Infrastructure &amp; Ecosystem Setup</h2>
-            <p className='text-muted max-w-650 mx-auto'>
+            <span className='bento-badge float-ambient' data-reveal='scale'>Cloud Platforms</span>
+            <h2 className='fw-bold' data-text-reveal='rise'>Cloud Infrastructure &amp; Ecosystem Setup</h2>
+            <p className='text-muted max-w-650 mx-auto' data-text-reveal='rise' style={{ '--reveal-delay': '80ms' }}>
               Architected on top cloud providers with active load balancing, security, and DNS configurations.
             </p>
           </div>
 
           <div className='row gy-3'>
             {cloudServices.map((item, idx) => (
-              <div key={idx} className='col-lg-3 col-md-6'>
+              <div key={idx} className='col-lg-3 col-md-6' data-reveal='up' style={{ '--reveal-delay': `${(idx % 4) * 60}ms` }}>
                 <Link to={`/services/${item.slug}`} className='text-decoration-none text-reset d-block h-100'>
                   <div className='service-item bg-body-tertiary border rounded-4 p-4 h-100 d-flex flex-column justify-content-between'>
                     <div>
@@ -405,21 +417,21 @@ const Services = () => {
       </section>
 
       {/* ── Category 4: IT Security (Shield Matrix Grid) ── */}
-      <section id='security' className='section py-5 bg-body-tertiary mb-5'>
+      <section id='security' className='section py-5 multicolor-band mb-5'>
         <div className='container'>
           <div className='section-title text-center mb-5'>
-            <span className='bento-badge bg-danger bg-opacity-10 text-danger border-danger border-opacity-25'>
+            <span className='bento-badge bg-danger bg-opacity-10 text-danger border-danger border-opacity-25' data-reveal='scale'>
               Cyber Defense
             </span>
-            <h2 className='fw-bold'>IT Security &amp; Data Protection</h2>
-            <p className='text-muted max-w-650 mx-auto'>
+            <h2 className='fw-bold' data-text-reveal='rise'>IT Security &amp; Data Protection</h2>
+            <p className='text-muted max-w-650 mx-auto' data-text-reveal='rise' style={{ '--reveal-delay': '80ms' }}>
               Proactive vulnerability testing, firewall configurations, and automated offsite backups.
             </p>
           </div>
 
           <div className='row gy-4'>
             {securityServices.map((item, idx) => (
-              <div key={idx} className='col-lg-3 col-md-6'>
+              <div key={idx} className='col-lg-3 col-md-6' data-reveal='up' style={{ '--reveal-delay': `${idx * 70}ms` }}>
                 <Link to={`/services/${item.slug}`} className='text-decoration-none text-reset d-block h-100'>
                   <div className='security-card h-100 d-flex flex-column justify-content-between'>
                     <div>
@@ -447,16 +459,16 @@ const Services = () => {
       <section id='electronics' className='section py-4 mb-5'>
         <div className='container'>
           <div className='section-title text-center mb-5'>
-            <span className='electronics-badge mb-2 d-inline-block'>K Electronics Division</span>
-            <h2 className='fw-bold'>Field Maintenance &amp; Hardware Servicing</h2>
-            <p className='text-muted max-w-650 mx-auto'>
+            <span className='electronics-badge mb-2 d-inline-block float-ambient' data-reveal='scale'>K Electronics Division</span>
+            <h2 className='fw-bold' data-text-reveal='rise'>Field Maintenance &amp; Hardware Servicing</h2>
+            <p className='text-muted max-w-650 mx-auto' data-text-reveal='rise' style={{ '--reveal-delay': '80ms' }}>
               Professional CCTV setup, laptop/desktop repairs, UPS battery installation, and facility servicing.
             </p>
           </div>
 
           <div className='row gy-3'>
             {electronics.map((item, idx) => (
-              <div key={idx} className='col-lg-3 col-md-6'>
+              <div key={idx} className='col-lg-3 col-md-6' data-reveal='up' style={{ '--reveal-delay': `${(idx % 4) * 60}ms` }}>
                 <Link to={`/services/${item.slug}`} className='text-decoration-none text-reset d-block h-100'>
                   <div className='service-item bg-body-tertiary border rounded-4 p-4 h-100 d-flex flex-column justify-content-between'>
                     <div>
@@ -476,18 +488,18 @@ const Services = () => {
 
       {/* ── Call-To-Action Banner ── */}
       <section className='container'>
-        <div className='ambient-cta-card'>
-          <h2 className='fw-bold text-white mb-3 fs-3'>
+        <div className='ambient-cta-card' data-reveal='scale'>
+          <h2 className='fw-bold text-white mb-3 fs-3' data-text-reveal='rise'>
             Need a Tailored Custom IT &amp; Engineering Package?
           </h2>
-          <p className='text-white-50 max-w-650 mx-auto mb-4 fs-6'>
+          <p className='text-white-50 max-w-650 mx-auto mb-4 fs-6' data-text-reveal='rise' style={{ '--reveal-delay': '80ms' }}>
             Contact our engineering architects or get instant support via WhatsApp for customized SLA pricing &amp; project consultations.
           </p>
           <div className='d-flex gap-3 justify-content-center flex-wrap'>
             <Link to='/contact' className='btn btn-primary btn-lg px-4 py-3 rounded-pill shadow'>
               Contact Us <i className='bi bi-envelope ms-2'></i>
             </Link>
-            <a href={`https://wa.me/919404360234`} target='_blank' rel='noopener noreferrer' className='btn btn-outline-light btn-lg px-4 py-3 rounded-pill'>
+            <a href={waHref} target='_blank' rel='noopener noreferrer' className='btn btn-outline-light btn-lg px-4 py-3 rounded-pill'>
               WhatsApp Support <i className='bi bi-whatsapp ms-2'></i>
             </a>
           </div>

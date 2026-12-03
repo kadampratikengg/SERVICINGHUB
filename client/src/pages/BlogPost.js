@@ -1,12 +1,16 @@
 // client/src/pages/BlogPost.js
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../api/client';
 import { getBlogPosts } from '../utils/blogStore';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 
 const BlogPost = () => {
   const { id } = useParams();
+  const pageRef = useRef(null);
   const [post, setPost] = useState(null);
+
+  useScrollReveal(pageRef, [post?.id]);
 
   useEffect(() => {
     const load = async () => {
@@ -46,9 +50,9 @@ const BlogPost = () => {
     );
 
   return (
-    <section className='section py-5'>
+    <section ref={pageRef} className='section py-5'>
       <div className='container' style={{ maxWidth: '800px' }}>
-        <nav aria-label='breadcrumb' className='mb-4'>
+        <nav aria-label='breadcrumb' className='mb-4' data-reveal='up'>
           <ol className='breadcrumb bg-transparent p-0 mb-0'>
             <li className='breadcrumb-item'>
               <Link to='/' className='text-muted text-decoration-none'>
@@ -66,13 +70,13 @@ const BlogPost = () => {
           </ol>
         </nav>
 
-        <article className='p-4 p-md-5 bg-body-tertiary rounded-4 border shadow-sm'>
+        <article className='p-4 p-md-5 bg-body-tertiary rounded-4 border shadow-sm' data-reveal='up'>
           {post.category && (
             <span className='badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-1 rounded-pill mb-3'>
               {post.category}
             </span>
           )}
-          <h1 className='fw-bold mb-3 fs-2'>{post.title}</h1>
+          <h1 className='fw-bold mb-3 fs-2' data-text-reveal='rise'>{post.title}</h1>
           <div className='d-flex align-items-center gap-3 text-muted small mb-4 pb-3 border-bottom'>
             <span>
               <i className='bi bi-person me-1'></i> By {post.author || 'IT Servicing Hub'}
@@ -93,7 +97,14 @@ const BlogPost = () => {
 
           {post.image && (
             <div className='mb-4 rounded-4 overflow-hidden border shadow-sm' style={{ maxHeight: '420px' }}>
-              <img src={post.image} alt={post.title} className='w-100 h-100 object-fit-cover' />
+              <img
+                src={post.image}
+                alt={post.title}
+                width='800'
+                height='420'
+                decoding='async'
+                className='w-100 h-100 object-fit-cover'
+              />
             </div>
           )}
 

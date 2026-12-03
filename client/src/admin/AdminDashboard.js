@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom';
 import { getBlogPosts } from '../utils/blogStore';
 import { getServicesData } from '../data/servicesData';
 import { getMessages } from '../utils/messageStore';
+import { clearClientCaches } from '../utils/cacheManager';
 
 const AdminDashboard = () => {
   const [blogs, setBlogs] = useState([]);
   const [servicesCount, setServicesCount] = useState(0);
   const [messages, setMessages] = useState([]);
+  const [cacheNotice, setCacheNotice] = useState('');
 
   useEffect(() => {
     setBlogs(getBlogPosts());
@@ -15,6 +17,12 @@ const AdminDashboard = () => {
     setServicesCount(Object.keys(sMap).length);
     setMessages(getMessages());
   }, []);
+
+  const handleClearCache = async () => {
+    await clearClientCaches();
+    setCacheNotice('Browser caches cleared successfully.');
+    setTimeout(() => setCacheNotice(''), 4000);
+  };
 
   const unreadMessages = messages.filter((m) => m.status === 'Unread');
 
@@ -38,8 +46,18 @@ const AdminDashboard = () => {
           <Link to='/admin/contact' className='btn btn-outline-secondary rounded-pill'>
             <i className='bi bi-geo-alt me-1'></i> Contact Info
           </Link>
+          <button type='button' onClick={handleClearCache} className='btn btn-outline-success rounded-pill'>
+            <i className='bi bi-arrow-clockwise me-1'></i> Clear Cache
+          </button>
         </div>
       </div>
+
+      {cacheNotice && (
+        <div className='alert alert-success rounded-3 py-2 mb-4' role='alert'>
+          <i className='bi bi-check-circle-fill me-2'></i>
+          {cacheNotice}
+        </div>
+      )}
 
       <div className='row gy-4 mb-4'>
         <div className='col-md-6 col-lg-4'>

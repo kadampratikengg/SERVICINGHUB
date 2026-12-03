@@ -11,13 +11,34 @@ const serviceRoutes = require("./routes/services");
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+app.disable("x-powered-by");
 app.use(cors());
 app.use(bodyParser.json());
 
-// Static uploads folder
-app.use("/uploads", express.static("uploads"));
+// Static uploads folder with cache headers
+app.use(
+  "/uploads",
+  express.static("uploads", {
+    maxAge: "7d",
+    etag: true,
+    setHeaders: (res) => {
+      res.setHeader(
+        "Cache-Control",
+        "public, max-age=604800, stale-while-revalidate=86400"
+      );
+    },
+  })
+);
 
 const prefix = process.env.API_PREFIX || "/api";
+
+// Prevent stale API response caching
+app.use(prefix, (req, res, next) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+  next();
+});
 
 app.use(prefix + "/auth", authRoutes);
 app.use(prefix + "/blog", blogRoutes);

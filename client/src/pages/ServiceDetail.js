@@ -1,15 +1,23 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { servicesData } from '../data/servicesData';
+import { getServicesData } from '../data/servicesData';
+import { getContactDetails } from '../utils/contactStore';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 
 const ServiceDetail = () => {
   const { slug } = useParams();
-  const service = servicesData[slug];
+  const pageRef = useRef(null);
+  const service = getServicesData()[slug];
 
-  const phone = process.env.REACT_APP_PHONE_NUMBER || '+91 9404360234';
-  const whatsappNum = process.env.REACT_APP_WHATSAPP_NUMBER || '9404360234';
-  const email = process.env.REACT_APP_EMAIL || 'info@itservicinghub.in';
-  const address = process.env.REACT_APP_ADDRESS || 'Solapur, Maharashtra, India';
+  const contact = getContactDetails();
+  const phone = contact.phone || process.env.REACT_APP_PHONE_NUMBER || '+91 9404360234';
+  const whatsappNum = contact.whatsappNumber || process.env.REACT_APP_WHATSAPP_NUMBER || '9404360234';
+  const waDigits = whatsappNum.replace(/\D/g, '');
+  const waHref = `https://wa.me/${waDigits.length === 10 ? `91${waDigits}` : waDigits}?text=${encodeURIComponent(`Hello! I want to connect regarding ${service?.title || 'your services'}.`)}`;
+  const email = contact.email || process.env.REACT_APP_EMAIL || 'info@itservicinghub.in';
+  const address = contact.address || process.env.REACT_APP_ADDRESS || 'Solapur, Maharashtra, India';
+
+  useScrollReveal(pageRef, [slug]);
 
   if (!service) {
     return (
@@ -33,10 +41,14 @@ const ServiceDetail = () => {
   }
 
   return (
-    <main className='pb-5'>
+    <main ref={pageRef} className='pb-5'>
       {/* ── 1. Service Detail Header / Hero Section ── */}
       <section className='services-hero-banner text-white mb-5'>
-        <div className='container'>
+        <div className='hero-bg-glow'></div>
+        <div className='hero-bg-glow-secondary'></div>
+        <div className='hero-bg-glow-tertiary'></div>
+        <div className='hero-grid-overlay'></div>
+        <div className='container position-relative' style={{ zIndex: 1 }}>
           {/* Breadcrumb Navigation */}
           <nav aria-label='breadcrumb' className='mb-4'>
             <ol className='breadcrumb mb-0 bg-transparent p-0'>
@@ -58,22 +70,22 @@ const ServiceDetail = () => {
 
           <div className='row align-items-center gy-4'>
             <div className='col-lg-8'>
-              <div className='d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-primary bg-opacity-25 border border-primary border-opacity-25 text-info mb-3'>
+              <div className='hero-stagger-1 d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-primary bg-opacity-25 border border-primary border-opacity-25 text-info mb-3'>
                 <i className={`${service.iconClass} fs-6`}></i>
                 <span className='fw-semibold small'>{service.category}</span>
                 {service.badge && (
                   <span className='badge bg-info bg-opacity-25 text-info ms-2'>{service.badge}</span>
                 )}
               </div>
-              <h1 className='display-5 fw-bold text-white mb-3'>{service.title}</h1>
-              <p className='lead text-white-50 fs-5 mb-4 max-w-750'>{service.subtitle}</p>
-              <div className='d-flex gap-3 flex-wrap align-items-center'>
+              <h1 className='hero-stagger-2 display-5 fw-bold text-white mb-3'>{service.title}</h1>
+              <p className='hero-stagger-3 lead text-white-50 fs-5 mb-4 max-w-750'>{service.subtitle}</p>
+              <div className='hero-stagger-4 d-flex gap-3 flex-wrap align-items-center'>
                 <a href='#connect-with-us' className='btn btn-primary btn-lg px-4 py-3 rounded-pill shadow'>
                   Get Started <i className='bi bi-arrow-down-circle ms-2'></i>
                 </a>
               </div>
             </div>
-            <div className='col-lg-4 text-center text-lg-end'>
+            <div className='col-lg-4 text-center text-lg-end hero-terminal-enter'>
               <div className='p-4 rounded-4 bg-white bg-opacity-10 backdrop-blur border border-white border-opacity-10 d-inline-block text-center shadow-lg'>
                 <div
                   className='service-icon-box mx-auto mb-3'
@@ -98,16 +110,16 @@ const ServiceDetail = () => {
           <div className='row gy-4'>
             {/* Left Main Content */}
             <div className='col-lg-8'>
-              <div className='bg-body-tertiary border rounded-4 p-4 p-md-5 mb-4 shadow-sm'>
-                <h3 className='fw-bold mb-3'>Overview</h3>
+              <div className='bg-body-tertiary border rounded-4 p-4 p-md-5 mb-4 shadow-sm' data-reveal='up'>
+                <h3 className='fw-bold mb-3' data-text-reveal='rise'>Overview</h3>
                 {Array.isArray(service.overview) ? (
                   service.overview.map((paragraph, idx) => (
-                    <p key={idx} className='text-muted fs-6 leading-relaxed mb-3'>
+                    <p key={idx} className='text-muted fs-6 leading-relaxed mb-3' data-text-reveal='rise' style={{ '--reveal-delay': `${idx * 60}ms` }}>
                       {paragraph}
                     </p>
                   ))
                 ) : (
-                  <p className='text-muted fs-6 leading-relaxed mb-4'>{service.overview}</p>
+                  <p className='text-muted fs-6 leading-relaxed mb-4' data-text-reveal='rise'>{service.overview}</p>
                 )}
 
                 {/* Tech Stack Pills */}
@@ -129,11 +141,11 @@ const ServiceDetail = () => {
 
               {/* Key Engineering Capabilities Grid */}
               <div className='mb-5'>
-                <h3 className='fw-bold mb-4'>Key Capabilities</h3>
+                <h3 className='fw-bold mb-4' data-text-reveal='rise'>Key Capabilities</h3>
                 <div className='row gy-3'>
                   {service.capabilities.map((cap, idx) => (
-                    <div key={idx} className='col-md-6'>
-                      <div className='bg-body-tertiary border rounded-4 p-4 h-100 position-relative'>
+                    <div key={idx} className='col-md-6' data-reveal='up' style={{ '--reveal-delay': `${(idx % 6) * 60}ms` }}>
+                      <div className='bg-body-tertiary border rounded-4 p-4 h-100 position-relative service-item'>
                         <div className='d-flex align-items-center gap-3 mb-2'>
                           <div className='service-icon-box flex-shrink-0' style={{ width: '44px', height: '44px' }}>
                             <i className={`${cap.icon || 'bi-check-circle'} fs-5`}></i>
@@ -227,7 +239,7 @@ const ServiceDetail = () => {
                 <i className='bi bi-telephone-outbound-fill me-2'></i> Call {phone}
               </a>
               <a
-                href={`https://wa.me/${whatsappNum.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello! I want to connect regarding ${service.title}.`)}`}
+                href={waHref}
                 target='_blank'
                 rel='noopener noreferrer'
                 className='btn btn-success btn-lg px-4 py-3 rounded-pill shadow'

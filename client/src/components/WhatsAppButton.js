@@ -1,8 +1,12 @@
 import React from 'react';
+import { getContactDetails } from '../utils/contactStore';
 
 const WhatsAppButton = () => {
-  const rawNumber = process.env.REACT_APP_WHATSAPP_NUMBER || '+919404360234';
-  const whatsappUrl = `https://wa.me/${rawNumber.replace(/\s+/g, '')}`;
+  const { whatsappNumber } = getContactDetails();
+  const rawNumber = whatsappNumber || process.env.REACT_APP_WHATSAPP_NUMBER || '+919404360234';
+  const digits = rawNumber.replace(/\D/g, '');
+  const formatted = digits.length === 10 ? `91${digits}` : digits;
+  const whatsappUrl = `https://wa.me/${formatted}`;
 
   return (
     <a
